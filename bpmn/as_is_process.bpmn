@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_AsIs" targetNamespace="http://technova/bpmn">
+  <bpmn:collaboration id="Collab_AsIs">
+    <bpmn:participant id="Pool_AsIs" name="TechNova - As-Is Attrition" processRef="Process_AsIs"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_AsIs" isExecutable="false">
+    <bpmn:laneSet>
+      <bpmn:lane id="Lane_Emp" name="Employee">
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Disengage</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Resign</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Mgr" name="Manager">
+        <bpmn:flowNodeRef>Task_Receive</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Retain</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CounterOffer</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_HR" name="HR">
+        <bpmn:flowNodeRef>Task_ExitInterview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Offboard</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_1" name="Employee disengages"/>
+    <bpmn:task id="Task_Disengage" name="Decides to leave"/>
+    <bpmn:task id="Task_Resign" name="Submits resignation"/>
+    <bpmn:task id="Task_Receive" name="Receive resignation"/>
+    <bpmn:exclusiveGateway id="Gateway_Retain" name="Attempt to retain?"/>
+    <bpmn:task id="Task_CounterOffer" name="Ad-hoc counter-offer"/>
+    <bpmn:task id="Task_ExitInterview" name="Exit interview"/>
+    <bpmn:task id="Task_Offboard" name="Off-board employee"/>
+    <bpmn:endEvent id="EndEvent_1" name="Employee leaves"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="StartEvent_1" targetRef="Task_Disengage"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="Task_Disengage" targetRef="Task_Resign"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="Task_Resign" targetRef="Task_Receive"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="Task_Receive" targetRef="Gateway_Retain"/>
+    <bpmn:sequenceFlow id="f5" sourceRef="Gateway_Retain" targetRef="Task_CounterOffer" name="Yes"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="Gateway_Retain" targetRef="Task_ExitInterview" name="No"/>
+    <bpmn:sequenceFlow id="f7" sourceRef="Task_CounterOffer" targetRef="Task_ExitInterview"/>
+    <bpmn:sequenceFlow id="f8" sourceRef="Task_ExitInterview" targetRef="Task_Offboard"/>
+    <bpmn:sequenceFlow id="f9" sourceRef="Task_Offboard" targetRef="EndEvent_1"/>
+  </bpmn:process>
+</bpmn:definitions>

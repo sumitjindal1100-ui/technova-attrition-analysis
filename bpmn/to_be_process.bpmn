@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_ToBe" targetNamespace="http://technova/bpmn">
+  <bpmn:collaboration id="Collab_ToBe">
+    <bpmn:participant id="Pool_ToBe" name="TechNova - To-Be Retention with REWS" processRef="Process_ToBe"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_ToBe" isExecutable="false">
+    <bpmn:laneSet>
+      <bpmn:lane id="Lane_REWS" name="REWS System">
+        <bpmn:flowNodeRef>StartEvent_Month</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Score</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Risk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Alert</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Store</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_HRBP" name="HRBP">
+        <bpmn:flowNodeRef>Task_ReviewDrivers</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_BriefManager</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Mgr" name="Manager">
+        <bpmn:flowNodeRef>Task_Schedule</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Conversation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_LogOutcome</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Outcome</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Retained</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Leaves</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_Month" name="Monthly HRIS extract"/>
+    <bpmn:task id="Task_Score" name="Score every employee"/>
+    <bpmn:exclusiveGateway id="Gateway_Risk" name="Risk band?"/>
+    <bpmn:task id="Task_Alert" name="Flag + Teams alert"/>
+    <bpmn:task id="Task_Store" name="Store score (no alert)"/>
+    <bpmn:task id="Task_ReviewDrivers" name="Review top-3 drivers"/>
+    <bpmn:task id="Task_BriefManager" name="Brief the manager"/>
+    <bpmn:task id="Task_Schedule" name="Schedule 1:1"/>
+    <bpmn:task id="Task_Conversation" name="Retention conversation"/>
+    <bpmn:task id="Task_LogOutcome" name="Log outcome and actions"/>
+    <bpmn:exclusiveGateway id="Gateway_Outcome" name="Outcome?"/>
+    <bpmn:endEvent id="End_Retained" name="Retained"/>
+    <bpmn:endEvent id="End_Leaves" name="Leaves"/>
+    <bpmn:sequenceFlow id="t1" sourceRef="StartEvent_Month" targetRef="Task_Score"/>
+    <bpmn:sequenceFlow id="t2" sourceRef="Task_Score" targetRef="Gateway_Risk"/>
+    <bpmn:sequenceFlow id="t3" sourceRef="Gateway_Risk" targetRef="Task_Alert" name="High"/>
+    <bpmn:sequenceFlow id="t4" sourceRef="Gateway_Risk" targetRef="Task_Store" name="Low/Med"/>
+    <bpmn:sequenceFlow id="t5" sourceRef="Task_Alert" targetRef="Task_ReviewDrivers"/>
+    <bpmn:sequenceFlow id="t6" sourceRef="Task_ReviewDrivers" targetRef="Task_BriefManager"/>
+    <bpmn:sequenceFlow id="t7" sourceRef="Task_BriefManager" targetRef="Task_Schedule"/>
+    <bpmn:sequenceFlow id="t8" sourceRef="Task_Schedule" targetRef="Task_Conversation"/>
+    <bpmn:sequenceFlow id="t9" sourceRef="Task_Conversation" targetRef="Task_LogOutcome"/>
+    <bpmn:sequenceFlow id="t10" sourceRef="Task_LogOutcome" targetRef="Gateway_Outcome"/>
+    <bpmn:sequenceFlow id="t11" sourceRef="Gateway_Outcome" targetRef="End_Retained" name="Retained"/>
+    <bpmn:sequenceFlow id="t12" sourceRef="Gateway_Outcome" targetRef="End_Leaves" name="Leaves"/>
+  </bpmn:process>
+</bpmn:definitions>
