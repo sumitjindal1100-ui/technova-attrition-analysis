@@ -99,17 +99,18 @@ function highlightMax(values, hi = RED, lo = TEAL) {
 }
 
 function bar(id, labels, data, colors, opts = {}) {
+  const valueTicks = { beginAtZero: true, ticks: { callback: v => v + "%" }, grid: { color: "#334155" } };
+  const catTicks   = { grid: { color: "#334155" } };
   return new Chart(document.getElementById(id), {
-    type: opts.horizontal ? "bar" : "bar",
+    type: "bar",
     data: { labels, datasets: [{ data, backgroundColor: colors, borderRadius: 4 }] },
     options: {
       indexAxis: opts.horizontal ? "y" : "x",
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.parsed[opts.horizontal?'x':'y']}%` } } },
-      scales: {
-        y: { beginAtZero: true, ticks: { callback: v => v + "%" }, grid: { color: "#334155" } },
-        x: { grid: { color: "#334155" } }
-      }
+      scales: opts.horizontal
+        ? { x: valueTicks, y: catTicks }
+        : { y: valueTicks, x: catTicks }
     }
   });
 }
