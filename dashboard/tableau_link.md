@@ -1,4 +1,7 @@
-# TechNova Attrition Dashboard
+# Tableau Public version (planned)
+
+> The committed dashboard lives in [`README.md`](README.md) (static charts generated from the CSV).
+> This file tracks the Tableau Public version, which is still TODO.
 
 **Live dashboard:** _<add Tableau Public URL after publishing>_
 

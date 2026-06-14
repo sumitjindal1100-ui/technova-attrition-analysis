@@ -21,8 +21,13 @@ technova-attrition-analysis/
 │   ├── schema.sql                      ← PostgreSQL DDL for the HR dataset
 │   ├── queries.sql                     ← 12 analytical queries
 │   └── findings.md                     ← results + insights
+├── data/
+│   └── WA_Fn-UseC_-HR-Employee-Attrition.csv   ← raw Kaggle dataset
 ├── dashboard/
-│   └── tableau_link.md                 ← Tableau Public link + rebuild instructions
+│   ├── README.md                       ← rendered dashboard with all charts
+│   ├── build_charts.py                 ← regenerates PNGs from the CSV
+│   ├── chart_*.png / heatmap_*.png     ← chart outputs
+│   └── tableau_link.md                 ← Tableau Public placeholder (TODO)
 ├── brd/
 │   └── retention_system_brd.md         ← full BRD + 15 user stories
 └── bpmn/
@@ -36,7 +41,7 @@ technova-attrition-analysis/
 | Phase | Artifact | What it does |
 |---|---|---|
 | 2 — SQL analysis | [`sql/`](sql) | Quantifies the problem by dept, age, salary, overtime, tenure |
-| 3 — Tableau dashboard | [`dashboard/`](dashboard) | Makes the findings visible to non-analysts |
+| 3 — Dashboard | [`dashboard/`](dashboard) | Static charts (matplotlib) of the key findings; Tableau Public version is TODO |
 | 4 — BRD + user stories | [`brd/`](brd) | Translates findings into a buildable system spec |
 | 5 — BPMN process mapping | [`bpmn/`](bpmn) | Shows the operational change required for the system to land |
 | 6 — Capstone | [`capstone_summary.md`](capstone_summary.md) | One-page narrative for execs / interviewers |
