@@ -3,6 +3,8 @@
 > A Business / Systems Analyst capstone case study.
 > Data shows the problem → dashboard visualizes it → BRD defines the solution → BPMN shows the process redesign → executive summary ties it together.
 
+**🔴 Live interactive dashboard:** <https://sumitjindal1100-ui.github.io/technova-attrition-analysis/>
+
 **Note:** TechNova Inc. is a fictional company. Data is the public [IBM HR Analytics Employee Attrition dataset](https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset) (1,470 simulated employees), reframed as TechNova for narrative purposes.
 
 ---
