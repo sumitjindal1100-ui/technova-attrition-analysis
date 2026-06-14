@@ -5,6 +5,8 @@
 
 **🔴 Live interactive dashboard:** <https://sumitjindal1100-ui.github.io/technova-attrition-analysis/>
 
+> One of seven projects in my portfolio: <https://sumitjindal1100-ui.github.io/>
+
 **Note:** TechNova Inc. is a fictional company. Data is the public [IBM HR Analytics Employee Attrition dataset](https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset) (1,470 simulated employees), reframed as TechNova for narrative purposes.
 
 ---
