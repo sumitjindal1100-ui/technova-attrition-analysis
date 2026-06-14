@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TechNova Attrition Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0f172a; --panel: #1e293b; --panel-2: #334155;
+  --text: #e2e8f0; --muted: #94a3b8;
+  --teal: #38bdf8; --red: #f87171; --grey: #64748b;
+  --good: #4ade80;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.5;
+}
+header { padding: 32px 24px 16px; max-width: 1200px; margin: 0 auto; }
+h1 { margin: 0 0 6px; font-size: 28px; }
+.sub { color: var(--muted); font-size: 14px; }
+.sub a { color: var(--teal); }
+main { padding: 8px 24px 48px; max-width: 1200px; margin: 0 auto; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0 24px; }
+.kpi { background: var(--panel); border: 1px solid var(--panel-2); border-radius: 10px; padding: 16px; }
+.kpi .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+.kpi .val { font-size: 28px; font-weight: 700; margin-top: 4px; }
+.kpi.headline .val { color: var(--red); }
+.kpi.good .val { color: var(--good); }
+.kpi .delta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--panel-2); border-radius: 10px; padding: 16px; }
+.card h2 { margin: 0 0 4px; font-size: 16px; }
+.card .help { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+.card.full { grid-column: 1 / -1; }
+canvas { max-height: 320px; }
+.heatmap { display: grid; gap: 2px; }
+.heatcell { padding: 14px 6px; text-align: center; font-size: 13px; border-radius: 4px; font-weight: 600; }
+.heatlabel { color: var(--muted); padding: 8px 6px; text-align: center; font-size: 12px; font-weight: 400; }
+footer { color: var(--muted); font-size: 13px; padding: 24px; text-align: center; max-width: 1200px; margin: 0 auto; }
+footer a { color: var(--teal); }
+.callout {
+  background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%);
+  border: 1px solid #ef4444;
+  padding: 14px 18px; border-radius: 10px; margin: 16px 0 0;
+}
+.callout b { color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>TechNova Attrition Dashboard</h1>
+  <div class="sub">
+    Capstone case study &middot; <a href="https://github.com/sumitjindal1100-ui/technova-attrition-analysis">View source on GitHub</a> &middot; Data: IBM HR Analytics (n=1,470, fictional)
+  </div>
+  <div class="callout">
+    <b>Headline:</b> Employees working overtime attrit at <b id="callout-rate"></b> &mdash; roughly <b id="callout-mult"></b> the rate of non-overtime peers. This is the strongest single signal in the dataset and the primary justification for the proposed Retention Early-Warning System.
+  </div>
+</header>
+
+<main>
+  <div class="kpis">
+    <div class="kpi"><div class="label">Headcount</div><div class="val" id="kpi-head"></div></div>
+    <div class="kpi"><div class="label">Attrited (year)</div><div class="val" id="kpi-attr"></div></div>
+    <div class="kpi headline"><div class="label">Overall attrition</div><div class="val" id="kpi-rate"></div><div class="delta">tech benchmark ~13%</div></div>
+    <div class="kpi"><div class="label">Avg tenure</div><div class="val" id="kpi-tenure"></div><div class="delta">years</div></div>
+    <div class="kpi headline"><div class="label">Overtime attrition</div><div class="val" id="kpi-ot"></div></div>
+    <div class="kpi good"><div class="label">Non-overtime</div><div class="val" id="kpi-not"></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h2>By overtime status</h2><div class="help">The headline finding.</div><canvas id="c-ot"></canvas></div>
+    <div class="card"><h2>By department</h2><div class="help">Sales is the worst-hit; R&amp;D has the largest absolute losses.</div><canvas id="c-dept"></canvas></div>
+    <div class="card"><h2>By age group</h2><div class="help">Early-career employees churn at ~3&times; the rate of mid-career.</div><canvas id="c-age"></canvas></div>
+    <div class="card"><h2>By tenure (years at company)</h2><div class="help">First-year cliff &mdash; onboarding is broken.</div><canvas id="c-tenure"></canvas></div>
+    <div class="card full"><h2>By job role</h2><div class="help">Sales Representative leads at ~40%.</div><canvas id="c-role"></canvas></div>
+    <div class="card full"><h2>Heatmap &mdash; Age group &times; Salary band</h2><div class="help">Young + low-salary is the highest-risk cohort.</div><div id="heat"></div></div>
+  </div>
+</main>
+
+<footer>
+  Built with Chart.js &middot; Data refreshed via <code>dashboard/compute_dashboard_data.py</code> &middot;
+  <a href="https://github.com/sumitjindal1100-ui/technova-attrition-analysis/blob/main/brd/retention_system_brd.md">Read the BRD &rarr;</a>
+</footer>
+
+<script>
+const D_URL = "dashboard_data.json";
+const RED  = "#f87171", TEAL = "#38bdf8", GREY = "#64748b", MUTED = "#94a3b8";
+
+Chart.defaults.color = MUTED;
+Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+Chart.defaults.borderColor = "#334155";
+
+function highlightMax(values, hi = RED, lo = TEAL) {
+  const max = Math.max(...values);
+  return values.map(v => v === max ? hi : lo);
+}
+
+function bar(id, labels, data, colors, opts = {}) {
+  return new Chart(document.getElementById(id), {
+    type: opts.horizontal ? "bar" : "bar",
+    data: { labels, datasets: [{ data, backgroundColor: colors, borderRadius: 4 }] },
+    options: {
+      indexAxis: opts.horizontal ? "y" : "x",
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.parsed[opts.horizontal?'x':'y']}%` } } },
+      scales: {
+        y: { beginAtZero: true, ticks: { callback: v => v + "%" }, grid: { color: "#334155" } },
+        x: { grid: { color: "#334155" } }
+      }
+    }
+  });
+}
+
+function line(id, labels, data) {
+  return new Chart(document.getElementById(id), {
+    type: "line",
+    data: { labels, datasets: [{ data, borderColor: TEAL, backgroundColor: "rgba(56,189,248,0.15)", fill: true, tension: 0.3, pointRadius: 5, pointBackgroundColor: TEAL }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.parsed.y}%` } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => v + "%" }, grid: { color: "#334155" } }, x: { grid: { color: "#334155" } } }
+    }
+  });
+}
+
+function renderHeat(d) {
+  const ages = d.heatmap.age_groups, sals = d.heatmap.salary_bands, v = d.heatmap.values;
+  let max = 0; v.forEach(row => row.forEach(x => { if (x > max) max = x; }));
+  const wrap = document.getElementById("heat");
+  wrap.className = "heatmap";
+  wrap.style.gridTemplateColumns = `90px repeat(${sals.length}, 1fr)`;
+  // header
+  wrap.innerHTML = `<div class="heatlabel"></div>` + sals.map(s => `<div class="heatlabel">${s}</div>`).join("");
+  ages.forEach((age, i) => {
+    wrap.innerHTML += `<div class="heatlabel">${age}</div>`;
+    sals.forEach((_, j) => {
+      const val = v[i][j];
+      const intensity = max ? val / max : 0;
+      const bg = `rgba(248,113,113,${0.15 + intensity * 0.75})`;
+      const fg = intensity > 0.4 ? "#fff" : "#fff";
+      wrap.innerHTML += `<div class="heatcell" style="background:${bg};color:${fg}">${val ? val + "%" : "—"}</div>`;
+    });
+  });
+}
+
+fetch(D_URL).then(r => r.json()).then(d => {
+  const k = d.kpis;
+  document.getElementById("kpi-head").textContent   = k.headcount.toLocaleString();
+  document.getElementById("kpi-attr").textContent   = k.attrited;
+  document.getElementById("kpi-rate").textContent   = k.overall_rate + "%";
+  document.getElementById("kpi-tenure").textContent = k.avg_tenure;
+  document.getElementById("kpi-ot").textContent     = k.ot_rate + "%";
+  document.getElementById("kpi-not").textContent    = k.no_ot_rate + "%";
+  document.getElementById("callout-rate").textContent = k.ot_rate + "%";
+  document.getElementById("callout-mult").textContent = (k.ot_rate / k.no_ot_rate).toFixed(1) + "×";
+
+  bar("c-ot",     d.overtime.labels,    d.overtime.rates,    [GREY, RED]);
+  bar("c-dept",   d.department.labels,  d.department.rates,  highlightMax(d.department.rates));
+  bar("c-age",    d.age_group.labels,   d.age_group.rates,   highlightMax(d.age_group.rates));
+  line("c-tenure", d.tenure.labels, d.tenure.rates);
+  bar("c-role",   d.job_role.labels,    d.job_role.rates,    highlightMax(d.job_role.rates), { horizontal: true });
+  renderHeat(d);
+});
+</script>
+</body>
+</html>
